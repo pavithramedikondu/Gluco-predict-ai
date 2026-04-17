@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GlucoPredict AI - Auth</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#4f46e5'
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="flex items-center justify-center h-screen bg-gradient-to-r from-blue-400 to-indigo-600">
+
+  <div class="bg-white p-10 rounded-3xl shadow-2xl w-full max-w-md animate-fade-in">
+    <h2 class="text-3xl font-bold text-center text-indigo-600 mb-6">GlucoPredict AI</h2>
+
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium mb-1 text-gray-600">Email</label>
+        <div class="relative">
+          <input type="email" id="email" placeholder="Enter your email" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none" required>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium mb-1 text-gray-600">Password</label>
+        <div class="relative">
+          <input type="password" id="password" placeholder="Enter your password" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none" required>
+        </div>
+      </div>
+
+      <div id="nameField" style="display: none;">
+        <label class="block text-sm font-medium mb-1 text-gray-600">Name</label>
+        <input type="text" id="name" placeholder="Your full name" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none">
+      </div>
+
+      <div class="text-center">
+        <button onclick="toggleMode()" class="text-sm text-indigo-600 hover:underline mt-2" id="toggleBtn">Don't have an account? Sign up</button>
+      </div>
+
+      <button id="authBtn" onclick="handleAuth()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-lg font-semibold shadow-md transition duration-200 ease-in-out">
+        Login
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+    apiKey: "AIzaSyDd2zL4PULT8zj6e6dJjbelqUPlivFLxIE",
+    authDomain: "glucose-ai.firebaseapp.com",
+    projectId: "glucose-ai",
+    storageBucket: "glucose-ai.firebasestorage.app",
+    messagingSenderId: "69362248279",
+    appId: "1:69362248279:web:27b756bf41eeee0433d112",
+    measurementId: "G-P7M23GH615"
+  };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    let isSignup = false;
+
+    function toggleMode() {
+      isSignup = !isSignup;
+      document.getElementById("nameField").style.display = isSignup ? "block" : "none";
+      document.getElementById("authBtn").innerText = isSignup ? "Sign Up" : "Login";
+      document.getElementById("toggleBtn").innerText = isSignup ? "Already have an account? Login" : "Don't have an account? Sign up";
+    }
+
+    async function handleAuth() {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      if (isSignup) {
+        const name = document.getElementById("name").value;
+        if (!name) return alert("Enter your name");
+        try {
+          const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+          const uid = userCredential.user.uid;
+          await db.ref("users/" + uid).set({ name, email });
+          alert("Signup successful! Redirecting...");
+          window.location.href = "ai.html";
+        } catch (error) {
+          alert("Signup failed: " + error.message);
+        }
+      } else {
+        try {
+          await auth.signInWithEmailAndPassword(email, password);
+          alert("Login successful!");
+          window.location.href = "ai.html";
+        } catch (error) {
+          alert("Login failed: " + error.message);
+        }
+      }
+    }
+  </script>
+
+</body>
+</html>

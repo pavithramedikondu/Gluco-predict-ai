@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+<script>
+  const firebaseConfig = {
+  apiKey: "AIzaSyDd2zL4PULT8zj6e6dJjbelqUPlivFLxIE",
+  authDomain: "glucose-ai.firebaseapp.com",
+  projectId: "glucose-ai",
+  storageBucket: "glucose-ai.firebasestorage.app",
+  messagingSenderId: "69362248279",
+  appId: "1:69362248279:web:27b756bf41eeee0433d112",
+  measurementId: "G-P7M23GH615"
+};
+  firebase.initializeApp(firebaseConfig);
+</script>
+
+
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlucoPredict AI - Prototype</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://apis.google.com/js/api.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Basic styling for better visual appearance */
+        body {
+            background-color: #ccd1db; /* Light gray background */
+            font-family: 'Inter', sans-serif;
+        }
+        .icon {
+            width: 1.25rem; /* 20px */
+            height: 1.25rem; /* 20px */
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 0.25rem; /* Small margin */
+            transition: transform 0.2s ease;
+        }
+
+        /* Enhanced section hover effects with pop-up */
+        section {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            transform-origin: top center;
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        section:hover {
+            transform: scale(1.05) translateY(-5px);
+            box-shadow: 0 14px 28px rgba(0,0,0,0.1), 0 10px 10px rgba(0,0,0,0.08);
+            z-index: 20;
+        }
+        section::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            right: 0;
+            height: 10px;
+            background: transparent;
+            transition: all 0.3s ease;
+        }
+        section:hover::after {
+            transform: scaleY(1.5);
+        }
+
+        /* Enhanced button hover effects with pop-up */
+        button {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        button:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 7px 14px rgba(0,0,0,0.2), 0 5px 5px rgba(0,0,0,0.1);
+        }
+        button::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%, -50%);
+            transform-origin: 50% 50%;
+        }
+        button:hover::after {
+            animation: ripple 1s ease-out;
+        }
+        @keyframes ripple {
+            0% {
+                transform: scale(0, 0);
+                opacity: 0.5;
+            }
+            100% {
+                transform: scale(20, 20);
+                opacity: 0;
+            }
+        }
+
+        /* Form input hover effects */
+        input {
+            transition: all 0.2s ease;
+        }
+        input:hover {
+            transform: scale(1.01);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* Enhanced card hover effects with pop-up */
+        .ai-insight-card, .ai-prediction-card, .ai-recommendation-card {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+        }
+        .ai-insight-card:hover, .ai-prediction-card:hover, .ai-recommendation-card:hover {
+            transform: scale(1.05) translateY(-5px);
+            box-shadow: 0 14px 28px rgba(0,0,0,0.1), 0 10px 10px rgba(0,0,0,0.08);
+            z-index: 15;
+        }
+        .ai-insight-card:hover::before, 
+        .ai-prediction-card:hover::before,
+        .ai-recommendation-card:hover::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, rgba(59,130,246,0.8), rgba(99,102,241,0.8));
+            animation: highlight 0.5s ease-out;
+        }
+        @keyframes highlight {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        /* Enhanced history list item hover with pop-up */
+        #history-list div {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+        }
+        #history-list div:hover {
+            transform: scale(1.02) translateX(5px);
+            background-color: #f8fafc;
+            box-shadow: 3px 3px 10px rgba(0,0,0,0.05);
+        }
+        #history-list div:hover::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, rgba(59,130,246,0.8), rgba(99,102,241,0.8));
+        }
+        /* Style for the AI Insight placeholder */
+        .ai-insight-card {
+            border-left: 4px solid #3b82f6; /* Blue accent border */
+            background-color: #eff6ff; /* Light blue background */
+            color: #2448bb; /* Darker blue text */
+            cursor: pointer;
+        }
+         /* Style for the AI Prediction placeholder */
+        .ai-prediction-card {
+            border-left: 4px solid #f59e0b; /* Amber accent border */
+            background-color: #fffbeb; /* Light amber background */
+            color: #92400e; /* Darker amber text */
+            cursor: pointer;
+        }
+        /* Enhanced message box style */
+        #message-box {
+            position: fixed;
+            bottom: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            background-color: #10b981; /* Emerald green */
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 50;
+        }
+        #message-box.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased">
+
+    <div class="container mx-auto p-4 max-w-lg relative">
+        <header class="mb-6 text-center relative">
+            <button id="logout-button" 
+                    class="absolute top-0 right-0 bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium py-1 px-3 rounded-full transition duration-200 flex items-center"
+                    onclick="logout()">
+                <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/log-out.svg" class="icon mr-1" alt="Logout"">
+                Logout
+            </button>
+            <h1 class="text-3xl font-bold text-gray-800">GlucoPredict AI</h1>
+            <p class="text-gray-600">Your AI companion for diabetes management</p>
+        </header>
+
+        <section id="logging-section" class="mb-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-700">Diabetes Management</h2>
+            <div class="bg-white p-5 rounded-lg shadow-md space-y-4">
+                <!-- Glucose Monitoring -->
+                <form id="glucose-form" class="space-y-3">
+                    <label for="glucose-level" class="block text-sm font-medium text-gray-700">
+                        <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/droplet.svg" alt="Glucose" class="icon">
+                        Blood Glucose (mg/dL)
+                    </label>
+                    <input type="number" id="glucose-level" name="glucose-level" required class="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" placeholder="e.g., 120">
+                    <div class="grid grid-cols-2 gap-2">
+                        <select id="glucose-time" title="Glucose Time" class="p-2 border border-gray-300 rounded-md">
+                            <option value="fasting">Fasting</option>
+                            <option value="pre-meal">Pre-Meal</option>
+                            <option value="post-meal">Post-Meal (1hr)</option>
+                            <option value="post-meal-2">Post-Meal (2hr)</option>
+                            <option value="bedtime">Bedtime</option>
+                            <option value="other">Other</option>
+                        </select><select id="glucose-measurement" title="Glucose Measurement" class="p-2 border border-gray-300 rounded-md">
+                            <option value="fingerstick">Fingerstick</option>
+                            <option value="cgm">CGM</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md transition duration-150 ease-in-out flex items-center justify-center">
+                        <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/save.svg" alt="Save" class="icon mr-2"> Log Glucose
+                    </button>
+                </form>
+                
+                <hr class="my-4">
+                
+                <!-- Medication Tracking -->
+                <form id="medication-form" class="space-y-3">
+                    <label class="block text-sm font-medium text-gray-700">
+                        <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/pill.svg" alt="Medication" class="icon">
+                        Medication
+                    </label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <select id="medication-type" title="Medication Type" class="p-2 border border-gray-300 rounded-md">
+                            <option value="rapid-insulin">Rapid Insulin</option>
+                            <option value="long-insulin">Long Insulin</option>
+                            <option value="metformin">Metformin</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <input type="number" id="medication-dose" class="p-2 border border-gray-300 rounded-md" placeholder="Dose">
+                    </div>
+                    <input type="text" id="medication-notes" class="w-full p-2 border border-gray-300 rounded-md" placeholder="Notes (optional)">
+                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-md transition duration-150 ease-in-out flex items-center justify-center">
+                        <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/save.svg" alt="Save" class="icon mr-2"> Log Medication
+                    </button>
+                </form>
+                
+                <hr class="my-4">
+                
+                <!-- Nutrition Tracking -->
+                <form id="meal-form" class="space-y-3">
+                    <label for="meal-description" class="block text-sm font-medium text-gray-700">
+                        <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/utensils.svg" alt="Meal" class="icon">
+                        Nutrition
+                    </label>
+                    <input type="text" id="meal-description" name="meal-description" required class="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" placeholder="Meal description">
+                    <div class="grid grid-cols-3 gap-2">
+                        <input type="number" id="carbs" class="p-2 border border-gray-300 rounded-md" placeholder="Carbs (g)">
+                        <input type="number" id="protein" class="p-2 border border-gray-300 rounded-md" placeholder="Protein (g)">
+                        <input type="number" id="fat" class="p-2 border border-gray-300 rounded-md" placeholder="Fat (g)">
+                    </div>
+                    <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-md transition duration-150 ease-in-out flex items-center justify-center">
+                        <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/save.svg" alt="Save" class="icon mr-2"> Log Meal
+                    </button>
+                </form>
+                
+                <hr class="my-4">
+                
+                <!-- Health Metrics -->
+                <div class="grid grid-cols-2 gap-4">
+                    <form id="blood-pressure-form" class="space-y-3">
+                        <label class="block text-sm font-medium text-gray-700">
+                            <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/heart-pulse.svg" alt="BP" class="icon">
+                            Blood Pressure
+                        </label>
+                        <div class="flex gap-2">
+                            <input type="number" id="systolic" class="w-full p-2 border border-gray-300 rounded-md" placeholder="Systolic">
+                            <span class="self-center">/</span>
+                            <input type="number" id="diastolic" class="w-full p-2 border border-gray-300 rounded-md" placeholder="Diastolic">
+                        </div>
+                        <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-md transition duration-150 ease-in-out flex items-center justify-center">
+                            <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/save.svg" alt="Save" class="icon mr-2"> Log BP
+                        </button>
+                    </form>
+                    
+                    <form id="weight-form" class="space-y-3">
+                        <label class="block text-sm font-medium text-gray-700">
+                            <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/scale.svg" alt="Weight" class="icon">
+                            Weight
+                        </label>
+                        <div class="flex gap-2">
+                            <input type="number" id="weight" class="w-full p-2 border border-gray-300 rounded-md" placeholder="kg">
+                            <button type="button" id="toggle-unit" class="px-2 border border-gray-300 rounded-md">lb</button>
+                        </div>
+                        <button type="submit" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-2 px-4 rounded-md transition duration-150 ease-in-out flex items-center justify-center">
+                            <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/save.svg" alt="Save" class="icon mr-2"> Log Weight
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section id="ai-insights" class="mb-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-700">
+                 <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/brain-circuit.svg" alt="AI Insights" class="icon">
+                 AI Insights & Meal Recommendations
+            </h2>
+            <div class="bg-white p-5 rounded-lg shadow-md space-y-4">
+                <div class="ai-insight-card p-4 rounded-md">
+                    <p class="font-medium mb-1">Current Status:</p>
+                    <p id="current-status" class="text-sm">"Enter your glucose level to get recommendations"</p>
+                </div>
+                <div class="ai-recommendation-card p-4 rounded-md bg-amber-50 border-l-4 border-amber-500">
+                    <div class="flex items-start">
+                        <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/utensils.svg" class="icon mt-1 mr-2" alt="Meal">
+                        <div>
+                            <p class="font-medium mb-1">Recommended Meals:</p>
+                            <div id="meal-recommendations" class="text-sm space-y-2">
+                                <p>Enter your glucose level to see personalized meal suggestions</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ai-recommendation-card p-4 rounded-md bg-blue-50 border-l-4 border-blue-500">
+                    <div class="flex items-start">
+                        <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/activity.svg" class="icon mt-1 mr-2" alt="Activity">
+                        <div>
+                            <p class="font-medium mb-1">Recommended Activities:</p>
+                            <div id="activity-recommendations" class="text-sm space-y-2">
+                                <p>Enter your glucose level to see personalized activity suggestions</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+         <section id="ai-prediction" class="mb-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-700">
+                <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/trending-up.svg" alt="AI Prediction" class="icon">
+                AI Glucose Trend Prediction
+            </h2>
+            <div class="ai-prediction-card p-4 rounded-md shadow-md">
+                 <p class="font-medium mb-1">Predicted Trend (Next 1-2 Hours):</p>
+                 <p class="text-sm">"Based on your recent meal and current activity level, your glucose level is likely to <span class='font-bold'>rise moderately</span>. Monitor closely."</p>
+                 <p class="text-xs text-gray-500 mt-2 italic">(This prediction is illustrative and would be generated by the AI model. It is NOT medical advice. Consult a healthcare professional for personalized guidance.)</p>
+            </div>
+        </section>
+
+        <section id="reminder-section" class="mb-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-700">
+                <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/clock.svg" alt="Reminders" class="icon">
+                Set Reminders
+            </h2>
+            <div class="bg-white p-5 rounded-lg shadow-md text-center">
+                <button id="open-reminders" 
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-md transition duration-150 ease-in-out flex items-center justify-center mx-auto"
+                        onclick="window.open('https://g.co/kgs/LG3cNfA', '_blank')">
+                    <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/bell.svg" class="icon mr-2" alt="bell"> 
+                    Open Google Reminders
+                </button>
+            </div>
+        </section>
+
+        <section id="log-history">
+             <h2 class="text-xl font-semibold mb-4 text-gray-700">
+                <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/history.svg" alt="History" class="icon">
+                Recent Logs
+            </h2>
+            <div id="history-list" class="bg-white p-5 rounded-lg shadow-md space-y-2 max-h-60 overflow-y-auto">
+                <p class="text-gray-500 italic">Your logged entries will appear here...</p>
+                </div>
+        </section>
+
+        <div id="message-box"></div>
+
+        <!-- AI Chat Assistant Section -->
+        <section id="ai-chat" class="mt-8">
+            <h2 class="text-xl font-semibold mb-4 text-gray-700">
+                <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/message-square.svg" alt="AI Chat" class="icon">
+                AI Diabetes Assistant
+            </h2>
+            <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                <div id="chat-window" class="h-64 p-4 overflow-y-auto border-b border-gray-200">
+                    <div class="chat-message ai-message mb-4">
+                        <div class="flex items-start">
+                            <div class="bg-blue-100 rounded-lg p-3 max-w-xs">
+                                <p>Hello! I'm your AI diabetes assistant. How can I help you today?</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4 flex gap-2">
+                    <input type="text" id="user-input" 
+                           class="flex-1 p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                           placeholder="Ask about diabetes management...">
+                    <button id="send-button" 
+                            class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+                        Send
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // API Integration Functions
+        async function fetchData(endpoint, method = 'GET', data = null) {
+            const options = {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin'
+            };
+            
+            if (data) {
+                options.body = JSON.stringify(data);
+            }
+            
+            try {
+                const response = await fetch(endpoint, options);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return await response.json();
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('Error connecting to server');
+                return null;
+            }
+        }
+
+        // Blood Sugar Tracking
+        async function addBloodSugarReading(value, measurementType, notes) {
+            const response = await fetchData('/api/bloodsugar', 'POST', {
+                value: parseFloat(value),
+                measurement_type: measurementType,
+                notes: notes
+            });
+            
+            if (response) {
+                showMessage('Blood sugar reading saved');
+                updateBloodSugarChart();
+                getRecentBloodSugarReadings();
+            }
+        }
+
+        async function getRecentBloodSugarReadings() {
+            const readings = await fetchData('/api/bloodsugar');
+            if (readings) {
+                updateBloodSugarList(readings);
+                updateBloodSugarChart(readings);
+            }
+        }
+
+        function updateBloodSugarList(readings) {
+            const listElement = document.getElementById('blood-sugar-list');
+            listElement.innerHTML = '';
+            
+            readings.forEach(reading => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${new Date(reading.timestamp).toLocaleString()}</td>
+                    <td>${reading.value}</td>
+                    <td>${reading.measurement_type}</td>
+                    <td>${reading.notes || ''}</td>
+                `;
+                listElement.appendChild(row);
+            });
+        }
+
+        function updateBloodSugarChart(readings = []) {
+            const ctx = document.getElementById('bloodSugarChart').getContext('2d');
+            
+            // If chart exists, destroy it first
+            if (window.bloodSugarChart) {
+                window.bloodSugarChart.destroy();
+            }
+            
+            const labels = readings.map(r => new Date(r.timestamp).toLocaleTimeString());
+            const data = readings.map(r => r.value);
+            
+            window.bloodSugarChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Blood Sugar (mg/dL)',
+                        data: data,
+                        borderColor: 'rgb(75, 192, 192)',
+                        tension: 0.1,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // AI Chat Assistant Functionality
+
+    const chatWindow = document.getElementById('chat-window');
+    const userInput = document.getElementById('user-input');
+    const sendButton = document.getElementById('send-button');
+
+    // Add message to chat
+    function addMessage(sender, message) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `chat-message ${sender}-message mb-4`;
+
+        const messageContent = document.createElement('div');
+        messageContent.className = 'flex items-start';
+
+        const messageBubble = document.createElement('div');
+        messageBubble.className = sender === 'user'
+            ? 'bg-gray-100 rounded-lg p-3 max-w-xs ml-auto'
+            : 'bg-blue-100 rounded-lg p-3 max-w-xs';
+        messageBubble.innerHTML = `<p>${message}</p>`;
+
+        messageContent.appendChild(messageBubble);
+        messageDiv.appendChild(messageContent);
+        chatWindow.appendChild(messageDiv);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    // Add typing indicator
+    function createTypingIndicator() {
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'chat-message ai-message mb-4';
+        typingDiv.innerHTML = `
+            <div class="flex items-start">
+                <div class="bg-blue-100 rounded-lg p-3 max-w-xs">
+                    <div class="typing-indicator flex space-x-1">
+                        <div class="w-2 h-2 bg-blue-400 rounded-full animate-bounce"></div>
+                        <div class="w-2 h-2 bg-blue-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                        <div class="w-2 h-2 bg-blue-400 rounded-full animate-bounce" style="animation-delay: 0.4s"></div>
+                    </div>
+                </div>
+            </div>
+        `;
+        chatWindow.appendChild(typingDiv);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+        return typingDiv;
+    }
+
+    // Send message
+    async function sendMessage() {
+        const message = userInput.value.trim();
+        if (!message) return;
+
+        addMessage('user', message);
+        userInput.value = '';
+        sendButton.disabled = true;
+
+        const typingIndicator = createTypingIndicator();
+
+        try {
+            const response = await fetch('http://127.0.0.1:3000/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message })
+});
+
+
+if (chatWindow.contains(typingIndicator)) {
+    chatWindow.removeChild(typingIndicator);
+}
+
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            addMessage('ai', data.response || 'No response from Gemini.');
+
+        } catch (error) {
+            console.error('Chat error:', error);
+            if (chatWindow.contains(typingIndicator)) {
+    chatWindow.removeChild(typingIndicator);
+}
+
+            addMessage('ai', "Oops! Gemini couldn't respond. Try again.");
+        } finally {
+            sendButton.disabled = false;
+        }
+    }
+
+    // Event Listeners
+    sendButton.addEventListener('click', sendMessage);
+    userInput.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            sendMessage();
+        }
+    });
+</script>
+
+
+    <script>
+        // Get references to forms and history list
+        const glucoseForm = document.getElementById('glucose-form');
+        const mealForm = document.getElementById('meal-form');
+        const activityForm = document.getElementById('activity-form');
+        const historyList = document.getElementById('history-list');
+        const messageBox = document.getElementById('message-box');
+        const currentStatus = document.getElementById('current-status');
+        const mealRecommendations = document.getElementById('meal-recommendations');
+        const activityRecommendations = document.getElementById('activity-recommendations');
+
+        // AI Recommendation Data
+        const mealSuggestions = {
+            high: [
+                "Grilled chicken with steamed vegetables",
+                "Salmon with quinoa and leafy greens",
+                "Turkey lettuce wraps with avocado"
+            ],
+            normal: [
+                "Whole grain pasta with tomato sauce",
+                "Brown rice with stir-fried tofu",
+                "Chickpea salad with olive oil dressing"
+            ],
+            low: [
+                "Whole wheat toast with peanut butter",
+                "Greek yogurt with berries and granola",
+                "Oatmeal with banana and nuts"
+            ]
+        };
+
+        const activitySuggestions = {
+            high: [
+                "15-minute walk after meals",
+                "Light resistance training",
+                "Yoga or stretching"
+            ],
+            normal: [
+                "30-minute brisk walk",
+                "Swimming or cycling",
+                "Dancing or aerobics"
+            ],
+            low: [
+                "Consume 15g fast-acting carbs or 10g of sugar",
+                "Rest for 15 minutes then recheck",
+                "Avoid strenuous activity"
+            ]
+        };
+
+        // --- AI Recommendation Functions ---
+        function updateRecommendations(glucoseLevel) {
+            let status, mealType, activityType;
+            
+            if (glucoseLevel > 180) {
+                status = "High glucose level detected";
+                mealType = "high";
+                activityType = "high";
+            } else if (glucoseLevel < 70) {
+                status = "Low glucose level detected";
+                mealType = "low";
+                activityType = "low";
+            } else {
+                status = "Normal glucose level";
+                mealType = "normal";
+                activityType = "normal";
+            }
+
+            currentStatus.textContent = status;
+            
+            // Update meal recommendations
+            mealRecommendations.innerHTML = '';
+            mealSuggestions[mealType].forEach(meal => {
+                const p = document.createElement('p');
+                p.className = 'flex items-start';
+                p.innerHTML = `<img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/check-circle.svg" class="icon mr-2 text-green-500"> ${meal}`;
+                mealRecommendations.appendChild(p);
+            });
+
+            // Update activity recommendations
+            activityRecommendations.innerHTML = '';
+            activitySuggestions[activityType].forEach(activity => {
+                const p = document.createElement('p');
+                p.className = 'flex items-start';
+                p.innerHTML = `<img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/check-circle.svg" class="icon mr-2 text-green-500"> ${activity}`;
+                activityRecommendations.appendChild(p);
+            });
+        }
+
+        // --- Event Listeners for Form Submissions ---
+
+        glucoseForm.addEventListener('submit', function(event) {
+            event.preventDefault(); // Prevent default form submission
+            const glucoseLevel = document.getElementById('glucose-level').value;
+            if (glucoseLevel) {
+                addLogEntry(`Blood Glucose: ${glucoseLevel} mg/dL`, 'droplet');
+                showMessage(`Glucose level ${glucoseLevel} mg/dL logged!`);
+                updateRecommendations(parseInt(glucoseLevel));
+                glucoseForm.reset(); // Clear the form
+            }
+        });
+
+        mealForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            const mealDescription = document.getElementById('meal-description').value;
+            if (mealDescription) {
+                addLogEntry(`Meal: ${mealDescription}`, 'utensils');
+                 showMessage(`Meal '${mealDescription}' logged!`);
+                mealForm.reset();
+            }
+        });
+
+        // Add event listener for medication form
+        const medicationForm = document.getElementById('medication-form');
+        medicationForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            const medicationType = document.getElementById('medication-type').value;
+            const medicationDose = document.getElementById('medication-dose').value;
+            const medicationNotes = document.getElementById('medication-notes').value;
+            if (medicationType && medicationDose) {
+                let logText = `Medication: ${medicationType}, Dose: ${medicationDose}`;
+                if (medicationNotes) {
+                    logText += `, Notes: ${medicationNotes}`;
+                }
+                addLogEntry(logText, 'pill');
+                showMessage(`Medication '${medicationType}' logged!`);
+                medicationForm.reset();
+            }
+        });
+
+        // Add event listener for blood pressure form
+        const bloodPressureForm = document.getElementById('blood-pressure-form');
+        bloodPressureForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            const systolic = document.getElementById('systolic').value;
+            const diastolic = document.getElementById('diastolic').value;
+            if (systolic && diastolic) {
+                const logText = `Blood Pressure: ${systolic}/${diastolic} mmHg`;
+                addLogEntry(logText, 'heart-pulse');
+                showMessage(`Blood Pressure ${systolic}/${diastolic} logged!`);
+                bloodPressureForm.reset();
+            }
+        });
+
+        // Add event listener for weight form
+        const weightForm = document.getElementById('weight-form');
+        weightForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            const weight = document.getElementById('weight').value;
+            if (weight) {
+                const logText = `Weight: ${weight} kg`;
+                addLogEntry(logText, 'scale');
+                showMessage(`Weight ${weight} kg logged!`);
+                weightForm.reset();
+            }
+        });
+
+        // --- Helper Functions ---
+
+        /**
+         * Adds a new log entry to the history list.
+         * @param {string} text - The text content of the log entry.
+         * @param {string} iconName - The name of the Lucide icon to use.
+         */
+        function addLogEntry(text, iconName) {
+            // Remove the initial placeholder message if it exists
+            const placeholder = historyList.querySelector('p.italic');
+            if (placeholder) {
+                placeholder.remove();
+            }
+
+            const listItem = document.createElement('div');
+            listItem.className = 'p-2 border-b border-gray-200 text-sm text-gray-700 flex items-center';
+
+            // Add Lucide Icon
+            const iconImg = document.createElement('img');
+            iconImg.src = `https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/${iconName}.svg`;
+            iconImg.alt = iconName;
+            iconImg.className = 'icon mr-2 flex-shrink-0'; // Added flex-shrink-0
+            listItem.appendChild(iconImg);
+
+            // Add Text
+            const textSpan = document.createElement('span');
+            textSpan.textContent = text;
+            listItem.appendChild(textSpan);
+
+
+            // Add Timestamp (simple)
+            const timestampSpan = document.createElement('span');
+            timestampSpan.className = 'text-xs text-gray-400 ml-auto pl-2'; // Push to right
+            timestampSpan.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            listItem.appendChild(timestampSpan);
+
+
+            // Add to the top of the list
+            historyList.insertBefore(listItem, historyList.firstChild);
+        }
+
+         /**
+         * Shows a temporary message to the user.
+         * @param {string} message - The message to display.
+         */
+        function showMessage(message) {
+            messageBox.textContent = message;
+            messageBox.classList.add('show');
+            // Hide the message after 3 seconds
+            setTimeout(() => {
+                messageBox.classList.remove('show');
+            }, 3000);
+        }
+
+
+        // --- Logout Functionality ---
+  function logout() {
+    firebase.auth().signOut()
+      .then(() => {
+        // Redirect to login page
+        window.location.href = "login.html"; // change to your actual login page if different
+      })
+      .catch((error) => {
+        console.error('Logout error:', error);
+        alert("Error during logout: " + error.message);
+      });
+  }
+
+
+        // Add click event listener to logout button
+        document.getElementById('logout-button').addEventListener('click', logout);
+
+        // --- Initial Setup ---
+        // (Could potentially load previous logs from local storage here in a real app)
+
+    </script>
+
+</body>
+</html>
